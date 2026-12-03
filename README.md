@@ -1,8 +1,6 @@
-For a CLI tool, users want to know what it does, how to install it, and how to run it within seconds. Copy this structure into your README.md:
+# my-pykit
 
-# my-cli
-
-A concise one-sentence description of what your CLI tool solves.
+A command-line application built with Python that provides basic security utilities for developers and cybersecurity learners.
 
 ## Features
 * Fast command-line execution with built-in `--help` support
