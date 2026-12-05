@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "pyfiglet>=1.0.4",
     "typer>=0.29.3",
 ]
 
