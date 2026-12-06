@@ -1,6 +1,14 @@
+![PyKit banner](pykit.png)
+
 # PyKit
 
 PyKit is a command-line toolkit for hashing files and checking their checksums. It includes both an interactive menu and direct commands.
+
+## Architecture
+
+The diagram below shows how the CLI, interactive interface, and security modules are organized:
+
+![PyKit architecture](pykit_archi.png)
 
 ## Requirements
 
