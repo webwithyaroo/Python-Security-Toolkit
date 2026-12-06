@@ -27,6 +27,11 @@ def test_hash_file_supports_selected_algorithm(tmp_path) -> None:
         hash_file(file, algorithm="sha256")
         == hashlib.sha256(b"hello world").hexdigest()
     )
+    assert (
+        hash_file(file, algorithm="blake2b")
+        == hashlib.blake2b(b"hello world").hexdigest()
+    )
+    assert hash_file(file, algorithm="md5") == hashlib.md5(b"hello world").hexdigest()
 
 
 def test_hash_file_handles_empty_file(tmp_path) -> None:

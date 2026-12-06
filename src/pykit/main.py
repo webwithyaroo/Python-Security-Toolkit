@@ -63,8 +63,18 @@ def interactive_menu() -> None:
 
     if choice == "hash":
         file_path = questionary.path("Enter path to file").ask()
+        algo_type = questionary.select(
+            "Select algorithm",
+            choices=[
+                questionary.Choice("SHA-256", value="sha256"),
+                questionary.Choice("BLAKE2b", value="blake2b"),
+                questionary.Choice("MD5", value="md5"),
+                questionary.Separator(),
+            ],
+            style=custom_style,
+        ).ask()
         if file_path:
-            digest = hash_file(file_path)
+            digest = hash_file(file_path, algo_type)
             console.print(f"\n[bold cyan][SHA256][/bold cyan] {digest}\n")
 
     elif choice == "check":
