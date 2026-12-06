@@ -1,4 +1,5 @@
 import hashlib
+from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
@@ -7,6 +8,13 @@ from pykit.hashing import hash_file
 from pykit.main import app
 
 runner = CliRunner()
+
+
+def mock_expected_hash_prompt(monkeypatch, expected: str) -> None:
+    monkeypatch.setattr(
+        "pykit.main.questionary.text",
+        lambda *_args, **_kwargs: SimpleNamespace(ask=lambda: expected),
+    )
 
 
 def test_hash_file_returns_sha256_digest(tmp_path) -> None:
@@ -60,22 +68,24 @@ def test_hash_file_invalid_algorithm(tmp_path):
         hash_file(file, algorithm="fake_algo")
 
 
-def test_hash_command_verifies_matching_digest(tmp_path) -> None:
+def test_hash_command_verifies_matching_digest(tmp_path, monkeypatch) -> None:
     file = tmp_path / "note.txt"
     file.write_bytes(b"hello")
     expected = hashlib.sha256(b"hello").hexdigest()
+    mock_expected_hash_prompt(monkeypatch, expected)
 
-    result = runner.invoke(app, ["hash", str(file), "--check"], input=f"{expected}\n")
+    result = runner.invoke(app, ["hash", str(file), "--check"])
 
     assert result.exit_code == 0
     assert "Match!" in result.stdout
 
 
-def test_hash_command_fails_for_mismatched_digest(tmp_path) -> None:
+def test_hash_command_fails_for_mismatched_digest(tmp_path, monkeypatch) -> None:
     file = tmp_path / "note.txt"
     file.write_bytes(b"hello")
+    mock_expected_hash_prompt(monkeypatch, "incorrect")
 
-    result = runner.invoke(app, ["hash", str(file), "--check"], input="incorrect\n")
+    result = runner.invoke(app, ["hash", str(file), "--check"])
 
     assert result.exit_code == 1
     assert "Mismatch!" in result.output

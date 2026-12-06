@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Annotated
 
 import pyfiglet
 import questionary
@@ -7,8 +8,7 @@ from rich import box
 from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
-from typer import Argument, Context, Exit, Option, Typer, colors, prompt, secho
-from typing import Annotated
+from typer import Argument, Context, Exit, Option, Typer, colors, secho
 
 from pykit.hashing import hash_file
 
@@ -62,7 +62,6 @@ def interactive_menu() -> None:
     ).ask()
 
     if choice == "hash":
-        file_path = questionary.path("Enter path to file").ask()
         algo_type = questionary.select(
             "Select algorithm",
             choices=[
@@ -73,21 +72,52 @@ def interactive_menu() -> None:
             ],
             style=custom_style,
         ).ask()
-        if file_path:
-            digest = hash_file(file_path, algo_type)
-            console.print(f"\n[bold cyan][SHA256][/bold cyan] {digest}\n")
+
+        while True:
+            file_path = questionary.path("Enter path to file").ask()
+
+            if file_path is None:
+                return
+
+            if file_path.strip():
+                break
+            console.print("Please enter a file path.")
+
+        digest = hash_file(file_path, algo_type)
+        console.print(f"\n[bold cyan][{algo_type.upper()}][/bold cyan] {digest}\n")
 
     elif choice == "check":
-        file_path = questionary.path("Enter path to file:").ask()
-        expected = questionary.text("Enter expected hash:").ask()
+        while True:
+            file_path = questionary.path("Enter path to file:").ask()
+            expected = questionary.text("Enter expected hash:").ask()
+
+            if file_path is None or expected is None:
+                return
+
+            if file_path.strip() and expected.strip():
+                break
+
+            console.print("Please enter a file path.")
+
+        algo_used = questionary.select(
+            "Select algorithm used for the provided Hash",
+            choices=[
+                questionary.Choice("SHA-256", value="sha256"),
+                questionary.Choice("BLAKE2b", value="blake2b"),
+                questionary.Choice("MD5", value="md5"),
+                questionary.Separator(),
+            ],
+            style=custom_style,
+        ).ask()
         if file_path and expected:
-            actual = hash_file(file_path)
+            actual = hash_file(file_path, algo_used)
             if actual.casefold() == expected.strip().casefold():
                 console.print("\n[bold green]✔ Match! File is verified.[/bold green]\n")
             else:
                 console.print(
                     "\n[bold red]✘ Mismatch! Hashes do not match.[/bold red]\n"
                 )
+
     elif choice == "exit" or choice is None:
         raise Exit()
 
@@ -121,9 +151,12 @@ def hash(
         digest = hash_file(file, algorithm)
 
         if check:
-            expected_hash = prompt("Enter expected hash").strip()
+            expected = questionary.text("Enter expected hash:").ask()
+            if expected is None or not expected.strip():
+                secho("No expected hash provided.", fg=colors.RED, err=True)
+                raise Exit(code=1)
 
-            if digest.casefold() == expected_hash.casefold():
+            if digest.casefold() == expected.strip().casefold():
                 secho("✔ Match! File is verified.", fg=colors.GREEN)
             else:
                 secho("✘ Mismatch! Hashes do not match.", fg=colors.YELLOW, err=True)
