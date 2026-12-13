@@ -35,7 +35,7 @@ def show_banner() -> None:
     ascii_art = pyfiglet.figlet_format("PYKIT", font="ansi_shadow")
     console.print(Text(ascii_art, style="bold medium_purple1"), end="")
 
-    console.print("Python Security Toolkit & Criptographic Auditor", style="dim white")
+    console.print("Python Security Toolkit & Cryptographic Auditor", style="dim white")
     console.print("Command-Line Security Utilities v1.0\n", style="dim white")
 
     console.print(
