@@ -3,7 +3,7 @@ from typing import Annotated
 import questionary
 
 
-from pykit.ui import console, custom_style, show_banner
+from pykit.ui import console, custom_style, show_banner, display_password_report
 from typer import Argument, Context, Exit, Option, Typer, colors, secho
 
 from pykit.hashing import hash_file
@@ -92,8 +92,8 @@ def interactive_menu() -> None:
                 break
             console.print("Please enter a password")
 
-        checking = analyze_password(password)
-        console.print(checking)
+        result = analyze_password(password)
+        display_password_report(result)
     elif choice == "exit" or choice is None:
         raise Exit()
 

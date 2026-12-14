@@ -24,31 +24,29 @@ def analyze_password(password: str) -> dict:
         and not re.search(r"(.)(.)\1\2", password),
     }
 
-    score = sum(checks.values())
-    #    """  score = 0
-    #     for v in checks.values():
-    #         if v == True:
-    #             score += 1 """
-
     pass_len = len(password)
+    total_criteria = len(checks)
+    points_per_check = 100 / total_criteria
+
+    raw_score = sum(points_per_check for passed in checks.values() if passed)
 
     if pass_len >= 12:
-        score += 1
+        raw_score += points_per_check
 
-    if score <= 2:
+    score = min(round(raw_score), 100)
+
+    if score < 40:
         strength = "Weak"
-    elif score <= 4:
+    elif score < 70:
         strength = "Moderate"
-    elif score <= 5:
+    elif score < 90:
         strength = "Strong"
     else:
         strength = "Very Strong"
 
-    final_check = {
+    return {
         "length": pass_len,
         "score": score,
-        "strength": strength,
+        "rating": strength,
         "checks": checks,
     }
-
-    return final_check
