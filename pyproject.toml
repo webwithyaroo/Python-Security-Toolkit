@@ -9,6 +9,8 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "pyfiglet>=1.0.4",
+    "questionary>=2.1.1",
+    "rich>=15.0.0",
     "typer>=0.29.3",
 ]
 
